@@ -200,6 +200,24 @@ export default function StockGuardDashboard({
               <span className="text-slate-400">Builder Code: </span>
               <span className="font-mono font-semibold text-blue-400">{builderInfo.builderCode}</span>
             </div>
+            <a
+              href="/api/mcp"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900/70 px-3 py-1.5 font-medium text-slate-200 transition hover:border-blue-500/50 hover:text-white"
+            >
+              <Code2 className="h-3.5 w-3.5" />
+              MCP Server
+            </a>
+            <a
+              href="/.well-known/agent.json"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900/70 px-3 py-1.5 font-medium text-slate-200 transition hover:border-blue-500/50 hover:text-white"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              agent.json
+            </a>
             <button
               type="button"
               onClick={refreshMarket}

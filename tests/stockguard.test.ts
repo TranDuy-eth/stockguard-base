@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+﻿import { describe, expect, it } from 'vitest';
 import { BASE_BUILDER_CODE } from '@/constants/builderCode';
 import {
   appendBuilderAttribution,
@@ -9,6 +9,8 @@ import {
 import { DEFAULT_POLICY_CONFIG, evaluateStockGuardrails } from '@/lib/guardrails';
 import { buildAgentRebalancePlan, parseMandateAllocations } from '@/lib/portfolioAgent';
 import { getSnapshotTokens, normalizeB20Token } from '@/lib/tokenizedStocks';
+import { handleStockGuardMcpRequest } from '@/lib/mcpServer';
+import { StockGuardClient } from '@/sdk/index';
 
 describe('ERC-8021 Base Builder Code Attribution', () => {
   it('encodes the registered Base Builder Code using ox/erc8021 schema 0', () => {
@@ -280,3 +282,96 @@ describe('Agentic Portfolio Mandate Solver', () => {
     expect(plan.allChecksPassed).toBe(false);
   });
 });
+
+describe('StockGuard MCP server and SDK', () => {
+  const opts = { offlineSnapshotOnly: true } as const;
+
+  it('lists five tools and initializes with the registered builder code', async () => {
+    const init = (await handleStockGuardMcpRequest({ jsonrpc: '2.0', id: 1, method: 'initialize' }, opts)) as unknown as {
+      result: { serverInfo: { name: string } };
+    };
+    expect(init.result.serverInfo.name).toBe('stockguard-base-mcp');
+
+    const list = (await handleStockGuardMcpRequest({ jsonrpc: '2.0', id: 2, method: 'tools/list' }, opts)) as unknown as {
+      result: { tools: Array<{ name: string }> };
+    };
+    expect(list.result.tools).toHaveLength(5);
+    expect(list.result.tools.map((t) => t.name)).toContain('calculate_erc8056_order_sizing');
+  });
+
+  it('sizes an SNDKc order with the 8x multiplier', async () => {
+    const res = (await handleStockGuardMcpRequest(
+      {
+        jsonrpc: '2.0',
+        id: 3,
+        method: 'tools/call',
+        params: { name: 'calculate_erc8056_order_sizing', arguments: { symbol: 'SNDKc', notionalUsd: 900 } },
+      },
+      opts,
+    )) as unknown as { result: { structuredContent: { multiplier: number; rawTokenUnits: number; shareEquivalentUnits: number } } };
+    const out = res.result.structuredContent;
+    expect(out.multiplier).toBe(8);
+    expect(out.shareEquivalentUnits).toBeCloseTo(out.rawTokenUnits * 8, 6);
+  });
+
+  it('blocks a US beneficiary through the MCP guardrail tool', async () => {
+    const res = (await handleStockGuardMcpRequest(
+      {
+        jsonrpc: '2.0',
+        id: 4,
+        method: 'tools/call',
+        params: {
+          name: 'evaluate_b20_compliance_guardrails',
+          arguments: { symbol: 'NVDAc', notionalUsd: 500, beneficiaryCountryCode: 'US', nonUsAttested: false },
+        },
+      },
+      opts,
+    )) as unknown as { result: { structuredContent: { approved: boolean; violations: string[] } } };
+    expect(res.result.structuredContent.approved).toBe(false);
+    expect(res.result.structuredContent.violations).toContain('US_PERSON_BLOCKED');
+  });
+
+  it('builds an attributed plan and decodes the builder code through MCP', async () => {
+    const plan = (await handleStockGuardMcpRequest(
+      {
+        jsonrpc: '2.0',
+        id: 5,
+        method: 'tools/call',
+        params: {
+          name: 'build_attributed_rebalance_plan',
+          arguments: { mandate: 'Allocate $1,000 across NVDAc 60% and SNDKc 40%' },
+        },
+      },
+      opts,
+    )) as unknown as {
+      result: { structuredContent: { allChecksPassed: boolean; allocations: Array<{ attributedCalldata: string }> } };
+    };
+    expect(plan.result.structuredContent.allChecksPassed).toBe(true);
+    const calldata = plan.result.structuredContent.allocations[0].attributedCalldata;
+
+    const decoded = (await handleStockGuardMcpRequest(
+      {
+        jsonrpc: '2.0',
+        id: 6,
+        method: 'tools/call',
+        params: { name: 'decode_erc8021_builder_calldata', arguments: { calldata } },
+      },
+      opts,
+    )) as unknown as { result: { structuredContent: { codes: string[] } } };
+    expect(decoded.result.structuredContent.codes).toEqual([BASE_BUILDER_CODE]);
+  });
+
+  it('returns a JSON-RPC error for unknown tools and the SDK matches the MCP sizing', async () => {
+    const bad = (await handleStockGuardMcpRequest(
+      { jsonrpc: '2.0', id: 7, method: 'tools/call', params: { name: 'nope', arguments: {} } },
+      opts,
+    )) as unknown as { error: { code: number } };
+    expect(bad.error.code).toBe(-32602);
+
+    const sndk = getSnapshotTokens().find((t) => t.symbol === 'SNDKc')!;
+    const sizing = new StockGuardClient().calculateOrderSizing(sndk, 900);
+    expect(sizing.shareEquivalentUnits).toBeCloseTo(sizing.rawTokenUnits * sndk.multiplier, 6);
+  });
+});
+
+

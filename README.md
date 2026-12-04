@@ -1,5 +1,12 @@
 # StockGuard Base — Multiplier-Safe Agentic B20 Stock Treasury & Policy Vault
 
+[![CI](https://github.com/TranDuy-eth/stockguard-base/actions/workflows/ci.yml/badge.svg)](https://github.com/TranDuy-eth/stockguard-base/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Network](https://img.shields.io/badge/network-Base%20mainnet%20(8453)-0052FF)
+![Builder code](https://img.shields.io/badge/ERC--8021-bc__xqqwd4jb-0052FF)
+
+**For judges:** [Judge guide (`JUDGES.md`)](JUDGES.md) · [Live app](https://stockguard-base.vercel.app) · [MCP server](https://stockguard-base.vercel.app/api/mcp) · [Agent card](https://stockguard-base.vercel.app/.well-known/agent.json)
+
 Built for **Base Stocks Maxxing Season** — Track: **Agentic Stock Finance** (`https://www.base.org/stocksmaxxing`).
 
 ## Why StockGuard Base Exists
