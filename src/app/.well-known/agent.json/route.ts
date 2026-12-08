@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getBaseDataSuffix } from '@/lib/erc8021';
 import { BASE_AGENT_WALLET, BASE_BUILDER_CODE } from '@/constants/builderCode';
+import { ERC8004_REGISTRY, getRecordedProofs } from '@/lib/onchainProofs';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,9 +19,14 @@ export async function GET(req: Request) {
     agentWallet: BASE_AGENT_WALLET,
     builderCode: BASE_BUILDER_CODE,
     erc8021DataSuffix: getBaseDataSuffix([BASE_BUILDER_CODE]),
-    policyVaultContract: 'contracts/StockGuardPolicyVault.sol',
+    policyVaultContract: getRecordedProofs().vault,
+    policyVaultSource: 'contracts/StockGuardPolicyVault.sol',
+    policyAdminWallet: getRecordedProofs().policyAdmin,
+    erc8004Registry: ERC8004_REGISTRY,
+    erc8004AgentId: getRecordedProofs().erc8004.agentId,
     endpoints: {
       app: origin,
+      onchainProofs: `${origin}/api/onchain-proofs`,
       mcp: `${origin}/api/mcp`,
       stocks: `${origin}/api/stocks`,
       rebalance: `${origin}/api/rebalance`,

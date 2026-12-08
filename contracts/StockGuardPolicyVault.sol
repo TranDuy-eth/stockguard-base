@@ -133,7 +133,8 @@ contract StockGuardPolicyVault {
         }
 
         uint256 uiAmount = IB20Asset(b20Asset).toUIAmount(rawAmount);
-        uint256 notionalUsdE8 = (uiAmount * uint256(answer)) / 1e8;
+        // Chainlink NAV is USD per 1 raw B20 token (8 decimals); rawAmount has 8 decimals.
+        uint256 notionalUsdE8 = (rawAmount * uint256(answer)) / 1e8;
 
         if (block.timestamp >= policy.windowStart + 1 days) {
             policy.windowStart = block.timestamp;

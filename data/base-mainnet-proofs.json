@@ -1,0 +1,132 @@
+{
+  "chainId": 8453,
+  "builderCode": "bc_xqqwd4jb",
+  "generatedAt": "2026-12-08T05:42:41.268Z",
+  "policyAdmin": "0x5a2E5132001070A7dBce317b53c82f5a8193207F",
+  "agentWallet": "0x1088eB47B6FB18160c68BE204C1e628c3fD4e8F1",
+  "beneficiary": "0x45351CD73e5ba8a0Ce1e3C395720316b53E2B517",
+  "txs": [
+    {
+      "label": "Gas split (agent -> admin)",
+      "from": "0x1088eB47B6FB18160c68BE204C1e628c3fD4e8F1",
+      "to": "0x5a2E5132001070A7dBce317b53c82f5a8193207F",
+      "hash": "0x94474e9451d7e13a4158b4d4b37ff0862d29225f4924afaa99440b363c0025a8",
+      "block": 67590939,
+      "erc8021": false
+    },
+    {
+      "label": "Deploy StockGuardPolicyVault (admin)",
+      "from": "0x5a2E5132001070A7dBce317b53c82f5a8193207F",
+      "to": "0xfbA2022A3773258c5048f26E3d56Df8e3E7FA60a",
+      "hash": "0xc919ee4da68ebf97543470583f5baa3de1cb936459f55790d7c3201cd01e3a99",
+      "block": 67590949,
+      "erc8021": false
+    },
+    {
+      "label": "ERC-8004 register (agent)",
+      "from": "0x1088eB47B6FB18160c68BE204C1e628c3fD4e8F1",
+      "to": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+      "hash": "0x66024d473b4df3bc9309aa7223f67ec07329bc72443d83874424e418a542d4d2",
+      "block": 67590960,
+      "erc8021": true
+    },
+    {
+      "label": "configureB20Asset SNDKc (admin)",
+      "from": "0x5a2E5132001070A7dBce317b53c82f5a8193207F",
+      "to": "0xfbA2022A3773258c5048f26E3d56Df8e3E7FA60a",
+      "hash": "0xb9d2d12b5615f312b4f0496aa32ecd3567d4a87389176a561154a0cab583fde1",
+      "block": 67590971,
+      "erc8021": true
+    },
+    {
+      "label": "configureB20Asset NVDAc (admin)",
+      "from": "0x5a2E5132001070A7dBce317b53c82f5a8193207F",
+      "to": "0xfbA2022A3773258c5048f26E3d56Df8e3E7FA60a",
+      "hash": "0xadce03bc32d64047aff3aff51201e2e1762fe4ea47a60966610ac428e2c440e8",
+      "block": 67590981,
+      "erc8021": true
+    },
+    {
+      "label": "setUsRestriction sample address (admin)",
+      "from": "0x5a2E5132001070A7dBce317b53c82f5a8193207F",
+      "to": "0xfbA2022A3773258c5048f26E3d56Df8e3E7FA60a",
+      "hash": "0x4aea8641b6a728077e811f54f25fb0ae29b668043d8a34efe72c7f2cd7a4fccb",
+      "block": 67590992,
+      "erc8021": true
+    },
+    {
+      "label": "grantAgentPolicy $2,500/day cap (admin)",
+      "from": "0x5a2E5132001070A7dBce317b53c82f5a8193207F",
+      "to": "0xfbA2022A3773258c5048f26E3d56Df8e3E7FA60a",
+      "hash": "0xac67fe62c3f9e5240a3bf581fcaeb0dd0f7c20fe57ccff04b0d53965e41bcb8f",
+      "block": 67591000,
+      "erc8021": true
+    },
+    {
+      "label": "executeGuardedRebalance 0.50 SNDKc @8.0x (agent)",
+      "from": "0x1088eB47B6FB18160c68BE204C1e628c3fD4e8F1",
+      "to": "0xfbA2022A3773258c5048f26E3d56Df8e3E7FA60a",
+      "hash": "0xa4b2e196d206ecec4644531e483f6a2f3884d308980ae75a69daf83ef4cc9e92",
+      "block": 67591013,
+      "erc8021": true
+    },
+    {
+      "label": "executeGuardedRebalance 2.00 NVDAc (agent)",
+      "from": "0x1088eB47B6FB18160c68BE204C1e628c3fD4e8F1",
+      "to": "0xfbA2022A3773258c5048f26E3d56Df8e3E7FA60a",
+      "hash": "0x643e51d336c72c7a16c242a4c57cff99e3678651eadab6422e2b6654cee04ad9",
+      "block": 67591024,
+      "erc8021": true
+    }
+  ],
+  "reverts": [
+    {
+      "label": "US-restricted beneficiary",
+      "expected": "UsJurisdictionBlocked",
+      "error": "UsJurisdictionBlocked"
+    },
+    {
+      "label": "naive 1.0x multiplier on 8.0x SNDKc",
+      "expected": "MultiplierDriftExceeded",
+      "error": "MultiplierDriftExceeded"
+    },
+    {
+      "label": "5,000 SNDKc exceeds $2,500 daily cap",
+      "expected": "DailyCapExceeded",
+      "error": "DailyCapExceeded"
+    },
+    {
+      "label": "non-allowlisted asset",
+      "expected": "AssetNotAllowlisted",
+      "error": "AssetNotAllowlisted"
+    }
+  ],
+  "vault": "0xfbA2022A3773258c5048f26E3d56Df8e3E7FA60a",
+  "erc8004": {
+    "registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+    "agentId": "1234479",
+    "agentWallet": "0x1088eB47B6FB18160c68BE204C1e628c3fD4e8F1"
+  },
+  "liveMultipliers": {
+    "SNDKc": "8000000000000000000",
+    "NVDAc": "1000537939576369481"
+  },
+  "verification": {
+    "compilerVersion": "0.8.24+commit.e11b9ed9",
+    "optimizer": {
+      "enabled": true,
+      "runs": 200
+    },
+    "sourcify": {
+      "match": "exact_match",
+      "creationMatch": "exact_match",
+      "runtimeMatch": "exact_match",
+      "verifiedAt": "2026-12-08T05:43:04Z",
+      "url": "https://sourcify.dev/server/v2/contract/8453/0xfbA2022A3773258c5048f26E3d56Df8e3E7FA60a"
+    },
+    "blockscoutUrl": "https://base.blockscout.com/address/0xfbA2022A3773258c5048f26E3d56Df8e3E7FA60a?tab=contract",
+    "basescanUrl": "https://basescan.org/address/0xfbA2022A3773258c5048f26E3d56Df8e3E7FA60a#code"
+  }
+}
+
+

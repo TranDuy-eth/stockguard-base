@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { BASE_BUILDER_CODE } from '@/constants/builderCode';
 import {
   appendBuilderAttribution,
@@ -11,6 +11,7 @@ import { buildAgentRebalancePlan, parseMandateAllocations } from '@/lib/portfoli
 import { getSnapshotTokens, normalizeB20Token } from '@/lib/tokenizedStocks';
 import { handleStockGuardMcpRequest } from '@/lib/mcpServer';
 import { StockGuardClient } from '@/sdk/index';
+import proofs from '../data/base-mainnet-proofs.json';
 
 describe('ERC-8021 Base Builder Code Attribution', () => {
   it('encodes the registered Base Builder Code using ox/erc8021 schema 0', () => {
@@ -374,4 +375,27 @@ describe('StockGuard MCP server and SDK', () => {
   });
 });
 
+
+
+describe('Base Mainnet on-chain proofs integrity', () => {
+  const p = proofs as typeof proofs;
+  it('records a deployed vault with distinct admin and agent roles', () => {
+    expect(p.chainId).toBe(8453);
+    expect(p.vault).toMatch(/^0x[0-9a-fA-F]{40}$/);
+    expect(p.policyAdmin.toLowerCase()).not.toBe(p.agentWallet.toLowerCase());
+    expect(p.builderCode).toBe(BASE_BUILDER_CODE);
+  });
+  it('has well-formed transaction hashes including ERC-8021 tagged calls', () => {
+    expect(p.txs.length).toBeGreaterThanOrEqual(8);
+    for (const t of p.txs) expect(t.hash).toMatch(/^0x[0-9a-f]{64}$/);
+    expect(p.txs.filter((t) => t.erc8021).length).toBeGreaterThanOrEqual(6);
+  });
+  it('records an ERC-8004 agent id and the four guardrail reverts', () => {
+    expect(p.erc8004.agentId).toMatch(/^[0-9]+$/);
+    expect(p.reverts.map((r) => r.error).sort()).toEqual(
+      ['AssetNotAllowlisted', 'DailyCapExceeded', 'MultiplierDriftExceeded', 'UsJurisdictionBlocked'],
+    );
+    expect(p.verification.sourcify.match).toBe('exact_match');
+  });
+});
 

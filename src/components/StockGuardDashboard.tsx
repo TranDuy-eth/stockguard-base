@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   TrendingUp,
 } from 'lucide-react';
+import OnchainProofsPanel from '@/components/OnchainProofsPanel';
 import type { MarketSnapshotResponse } from '@/lib/tokenizedStocks';
 import type { AgentRebalancePlan } from '@/lib/portfolioAgent';
 import type { GuardrailVerdict } from '@/lib/guardrails';
@@ -279,6 +280,8 @@ export default function StockGuardDashboard({
           </div>
         </div>
       </section>
+
+      <OnchainProofsPanel />
 
       {/* Navigation Tabs */}
       <nav className="mx-auto mt-6 max-w-7xl px-6">
