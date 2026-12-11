@@ -69,9 +69,9 @@ export function parseMandateAllocations(
   const budgetMatch = prompt.match(/\$([\d,]+(?:\.\d+)?)/);
   const parsedBudget = budgetMatch ? Number(budgetMatch[1].replace(/,/g, '')) : undefined;
   const budgetUsd =
-    budgetOverrideUsd && budgetOverrideUsd > 0
+    budgetOverrideUsd !== undefined && Number.isFinite(budgetOverrideUsd) && budgetOverrideUsd >= 0
       ? budgetOverrideUsd
-      : parsedBudget && Number.isFinite(parsedBudget) && parsedBudget > 0
+      : parsedBudget !== undefined && Number.isFinite(parsedBudget)
         ? parsedBudget
         : 1000;
 
@@ -117,15 +117,23 @@ export function parseMandateAllocations(
     };
   }
 
-  const totalPct = targets.reduce((acc, t) => acc + t.weightPct, 0);
+  const uniqueTargets = new Map<string, (typeof targets)[number]>();
+  for (const target of targets) {
+    const key = target.symbol.toUpperCase();
+    const existing = uniqueTargets.get(key);
+    if (existing) existing.weightPct += target.weightPct;
+    else uniqueTargets.set(key, target);
+  }
+  const combinedTargets = [...uniqueTargets.values()];
+  const totalPct = combinedTargets.reduce((acc, t) => acc + t.weightPct, 0);
   if (totalPct > 0 && Math.abs(totalPct - 100) > 0.01) {
     return {
       budgetUsd,
-      targets: targets.map((t) => ({ symbol: t.symbol, weightPct: (t.weightPct / totalPct) * 100 })),
+      targets: combinedTargets.map((t) => ({ symbol: t.symbol, weightPct: (t.weightPct / totalPct) * 100 })),
     };
   }
 
-  return { budgetUsd, targets };
+  return { budgetUsd, targets: combinedTargets };
 }
 
 export function buildAgentRebalancePlan(

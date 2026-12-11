@@ -6,6 +6,7 @@ export type GuardrailViolationCode =
   | 'STALE_NAV_FEED'
   | 'UNADJUSTED_MULTIPLIER_DRIFT'
   | 'DAILY_TURNOVER_CAP_EXCEEDED'
+  | 'SESSION_EXPIRED'
   | 'ASSET_PAUSED_OR_NO_NAV';
 
 export interface GuardrailPolicyConfig {
@@ -16,6 +17,8 @@ export interface GuardrailPolicyConfig {
   maxNavStalenessSeconds: number;
   respectMultiplierAdjustment: boolean;
   maxAllowedMultiplierDeviationPct: number;
+  /** Agent session expiration in Unix seconds, as stored by the vault. */
+  expiresAt?: number;
 }
 
 export interface GuardrailOrderInput {
@@ -59,6 +62,16 @@ export function evaluateStockGuardrails(
   const checks: GuardrailCheckDetail[] = [];
   const violations: GuardrailViolationCode[] = [];
   const nowMs = order.nowMs ?? Date.now();
+
+  if (policy.expiresAt !== undefined && Math.floor(nowMs / 1000) > policy.expiresAt) {
+    violations.push('SESSION_EXPIRED');
+    checks.push({
+      rule: 'Agent Session Expiry',
+      passed: false,
+      code: 'SESSION_EXPIRED',
+      message: 'The agent session has expired.',
+    });
+  }
 
   // 1. Non-US Jurisdiction Compliance Gate (Base Stocks Maxxing Section 6)
   const country = policy.beneficiaryCountryCode.trim().toUpperCase();

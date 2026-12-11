@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import {
   Activity,
   AlertTriangle,
@@ -9,6 +10,7 @@ import {
   Cpu,
   ExternalLink,
   Layers,
+  Link2,
   Lock,
   RefreshCw,
   ShieldAlert,
@@ -16,6 +18,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import OnchainProofsPanel from '@/components/OnchainProofsPanel';
+import LiveWalletVerifier from '@/components/LiveWalletVerifier';
 import type { MarketSnapshotResponse } from '@/lib/tokenizedStocks';
 import type { AgentRebalancePlan } from '@/lib/portfolioAgent';
 import type { GuardrailVerdict } from '@/lib/guardrails';
@@ -42,6 +45,7 @@ interface Props {
   initialPlan: AgentRebalancePlan;
   initialScenarios: ScenarioItem[];
   builderInfo: BuilderCodeInfo;
+  demoBeneficiary: string;
 }
 
 type TabKey = 'market' | 'rebalancer' | 'stress' | 'erc8021';
@@ -70,6 +74,7 @@ export default function StockGuardDashboard({
   initialPlan,
   initialScenarios,
   builderInfo,
+  demoBeneficiary,
 }: Props) {
   const [activeTab, setActiveTab] = useState<TabKey>('market');
   const [market, setMarket] = useState<MarketSnapshotResponse>(initialMarket);
@@ -80,6 +85,8 @@ export default function StockGuardDashboard({
   const [respectMultiplier, setRespectMultiplier] = useState(true);
   const [plan, setPlan] = useState<AgentRebalancePlan>(initialPlan);
   const [rebalanceLoading, setRebalanceLoading] = useState(false);
+  const [rebalanceError, setRebalanceError] = useState('');
+  const [shareFeedback, setShareFeedback] = useState('');
 
   const [scenarios, setScenarios] = useState<ScenarioItem[]>(initialScenarios);
   const [stressLoading, setStressLoading] = useState(false);
@@ -106,9 +113,9 @@ export default function StockGuardDashboard({
     }
   }
 
-  async function runRebalance(overridePrompt?: string) {
-    const prompt = overridePrompt ?? mandateText;
-    if (overridePrompt) setMandateText(overridePrompt);
+  const runRebalance = useCallback(async (prompt: string, country: string, multiplierSafe: boolean) => {
+    setMandateText(prompt);
+    setRebalanceError('');
     setRebalanceLoading(true);
     try {
       const res = await fetch('/api/rebalance', {
@@ -117,20 +124,44 @@ export default function StockGuardDashboard({
         body: JSON.stringify({
           mandateText: prompt,
           policy: {
-            beneficiaryCountryCode: countryCode,
-            nonUsAttested: countryCode.trim().toUpperCase() !== 'US',
-            respectMultiplierAdjustment: respectMultiplier,
+            beneficiaryCountryCode: country,
+            nonUsAttested: country !== 'US',
+            respectMultiplierAdjustment: multiplierSafe,
           },
         }),
       });
-      if (res.ok) {
-        const json = (await res.json()) as { plan: AgentRebalancePlan };
-        setPlan(json.plan);
-        const firstCalldata = json.plan.allocations.find((a) => a.attributedCalldata)?.attributedCalldata;
-        if (firstCalldata) setCalldataInput(firstCalldata);
-      }
+      if (!res.ok) throw new Error('Could not compute the rebalance plan. Try again.');
+      const json = (await res.json()) as { plan: AgentRebalancePlan };
+      setPlan(json.plan);
+      const firstCalldata = json.plan.allocations.find((a) => a.attributedCalldata)?.attributedCalldata;
+      if (firstCalldata) setCalldataInput(firstCalldata);
+    } catch {
+      setRebalanceError('Could not compute the rebalance plan. Try again.');
     } finally {
       setRebalanceLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search);
+    const mandate = query.get('mandate');
+    const country = query.get('country')?.toUpperCase();
+    const validCountry = country && ['VN', 'SG', 'GB', 'US'].includes(country) ? country : null;
+    if (!mandate && !validCountry) return;
+    setActiveTab('rebalancer');
+    setCountryCode(validCountry ?? 'VN');
+    void runRebalance(mandate || initialPlan.mandateText, validCountry ?? 'VN', true);
+  }, [initialPlan.mandateText, runRebalance]);
+
+  async function copyMandateLink() {
+    const url = new URL('/', window.location.origin);
+    url.search = new URLSearchParams({ mandate: mandateText, country: countryCode }).toString();
+    try {
+      await navigator.clipboard.writeText(url.toString());
+      setShareFeedback('Mandate link copied.');
+    } catch {
+      setShareFeedback('Clipboard unavailable. Copy the link from the address bar.');
+      window.history.replaceState(window.history.state, '', url);
     }
   }
 
@@ -201,6 +232,10 @@ export default function StockGuardDashboard({
               <span className="text-slate-400">Builder Code: </span>
               <span className="font-mono font-semibold text-blue-400">{builderInfo.builderCode}</span>
             </div>
+            <Link href="/proof" className="inline-flex items-center gap-1.5 rounded-lg border border-blue-500/50 bg-blue-500/10 px-3 py-1.5 font-medium text-blue-200 hover:bg-blue-500/20">
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> Live Proofs
+            </Link>
+            <a href="/llms.txt" className="rounded-lg border border-slate-700 bg-slate-900/70 px-3 py-1.5 font-medium text-slate-200 hover:border-blue-500/50 hover:text-white">llms.txt</a>
             <a
               href="/api/mcp"
               target="_blank"
@@ -434,8 +469,9 @@ export default function StockGuardDashboard({
                   <button
                     key={p.id}
                     type="button"
-                    onClick={() => runRebalance(p.prompt)}
-                    className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-blue-500/60 hover:text-white"
+                    onClick={() => runRebalance(p.prompt, countryCode, respectMultiplier)}
+                    disabled={rebalanceLoading}
+                    className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-blue-500/60 hover:text-white disabled:opacity-60"
                   >
                     {p.label}
                   </button>
@@ -447,7 +483,7 @@ export default function StockGuardDashboard({
                 <textarea
                   rows={3}
                   value={mandateText}
-                  onChange={(e) => setMandateText(e.target.value)}
+                  onChange={(e) => { setMandateText(e.target.value); setShareFeedback(''); }}
                   className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-sm text-white focus:border-blue-500 focus:outline-none"
                 />
               </div>
@@ -457,7 +493,7 @@ export default function StockGuardDashboard({
                   <label className="mb-1 block text-xs font-medium text-slate-300">Beneficiary Jurisdiction</label>
                   <select
                     value={countryCode}
-                    onChange={(e) => setCountryCode(e.target.value)}
+                    onChange={(e) => { setCountryCode(e.target.value); setShareFeedback(''); }}
                     className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
                   >
                     <option value="VN">VN — Vietnam (Eligible Non-US)</option>
@@ -481,12 +517,17 @@ export default function StockGuardDashboard({
 
               <button
                 type="button"
-                onClick={() => runRebalance()}
+                onClick={() => runRebalance(mandateText, countryCode, respectMultiplier)}
                 disabled={rebalanceLoading}
                 className="w-full rounded-lg bg-blue-600 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:opacity-60"
               >
-                {rebalanceLoading ? 'Computing Guarded Plan...' : 'Solve Rebalance & Sign Attributed Calldata'}
+                {rebalanceLoading ? 'Computing guarded plan…' : 'Solve Rebalance & Prepare Attributed Calldata'}
               </button>
+              <button type="button" onClick={copyMandateLink} className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-200 hover:border-blue-400">
+                <Link2 className="h-4 w-4" aria-hidden="true" /> Copy Shareable Mandate Link
+              </button>
+              {shareFeedback && <p role="status" className="text-xs text-blue-300">{shareFeedback}</p>}
+              {rebalanceError && <p role="alert" className="text-sm text-rose-300">{rebalanceError}</p>}
 
               <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3 text-xs text-slate-300">
                 <div className="mb-1.5 font-semibold text-slate-200">Agent Reasoning Trace</div>
@@ -595,6 +636,7 @@ export default function StockGuardDashboard({
 
         {activeTab === 'stress' && (
           <div className="space-y-4">
+            <LiveWalletVerifier defaultBeneficiary={demoBeneficiary} />
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-semibold text-white">

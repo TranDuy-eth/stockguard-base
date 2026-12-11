@@ -2,6 +2,7 @@ import StockGuardDashboard from '@/components/StockGuardDashboard';
 import { BASE_AGENT_WALLET, BASE_BUILDER_CODE } from '@/constants/builderCode';
 import { decodeErc8021Suffix, getBaseDataSuffix } from '@/lib/erc8021';
 import { DEFAULT_POLICY_CONFIG, evaluateStockGuardrails } from '@/lib/guardrails';
+import { getRecordedProofs } from '@/lib/onchainProofs';
 import { buildAgentRebalancePlan, PRESET_MANDATES } from '@/lib/portfolioAgent';
 import { getLiveBaseStocksMarket } from '@/lib/tokenizedStocks';
 import builderProof from '../../data/base-builder-code.json';
@@ -122,6 +123,7 @@ export default async function HomePage() {
 
   return (
     <StockGuardDashboard
+      demoBeneficiary={getRecordedProofs().beneficiary}
       initialMarket={market}
       initialPlan={initialPlan}
       initialScenarios={initialScenarios}
