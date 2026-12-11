@@ -21,7 +21,7 @@ import {
 import { base } from 'viem/chains';
 import { BASE_AGENT_WALLET, BASE_BUILDER_CODE } from '@/constants/builderCode';
 import { appendBuilderAttribution } from './erc8021';
-import { getRecordedProofs } from './onchainProofs';
+import { createBasePublicClient, getRecordedProofs } from './onchainProofs';
 import { getSnapshotTokens } from './tokenizedStocks';
 
 const VAULT_ABI = parseAbi([
@@ -134,8 +134,8 @@ function decodeCallRevert(error: unknown): { errorName: string } | null {
     : null;
 }
 
-export async function simulateBaseRebalance(input: SimulationInput, rpcUrl = 'https://mainnet.base.org') {
-  const client = createPublicClient({ chain: base, transport: http(rpcUrl, { timeout: 7000, retryCount: 0 }) });
+export async function simulateBaseRebalance(input: SimulationInput, rpcUrl?: string) {
+  const client = createBasePublicClient(rpcUrl);
   const vault = getRecordedProofs().vault as Address;
   const { assetAddress, beneficiary, caller } = input;
   const blockNumber = await client.getBlockNumber({ cacheTime: 0 });

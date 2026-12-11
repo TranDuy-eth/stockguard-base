@@ -1,6 +1,17 @@
-import { createPublicClient, http, parseAbi } from 'viem';
+import { createPublicClient, fallback, http, parseAbi } from 'viem';
 import { base } from 'viem/chains';
 import proofs from '../../data/base-mainnet-proofs.json';
+
+export function createBasePublicClient(rpcUrl?: string) {
+  const transport = rpcUrl
+    ? http(rpcUrl, { timeout: 7000, retryCount: 0 })
+    : fallback([
+        http('https://base-rpc.publicnode.com', { timeout: 6000, retryCount: 0 }),
+        http('https://mainnet.base.org', { timeout: 6000, retryCount: 0 }),
+        http('https://base.drpc.org', { timeout: 6000, retryCount: 0 }),
+      ]);
+  return createPublicClient({ chain: base, transport, batch: { multicall: true } });
+}
 
 export const ERC8004_REGISTRY = '0x8004A169FB4a3325136EB29fA0ceB6D2e539a432';
 
@@ -41,10 +52,7 @@ export function proofLinks() {
 
 export async function readLiveVaultState(): Promise<LiveVaultState> {
   try {
-    const client = createPublicClient({
-      chain: base,
-      transport: http('https://mainnet.base.org', { timeout: 4000, retryCount: 0 }),
-    });
+    const client = createBasePublicClient();
     const vault = proofs.vault as `0x${string}`;
     const [owner, p] = await Promise.all([
       client.readContract({ address: vault, abi: vaultAbi, functionName: 'owner' }),
