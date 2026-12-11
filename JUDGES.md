@@ -2,9 +2,11 @@
 
 **Agentic Stock Finance** · Base Stocks Maxxing. A browser or `curl` is enough to inspect the proof ledger and simulate the vault. A wallet is optional and is used only when you choose to send an attribution proof.
 
-| Live app | MCP server | Agent card | Builder code | Repo |
-|---|---|---|---|---|
-| [stockguard-base.vercel.app](https://stockguard-base.vercel.app) | `POST /api/mcp` | [/.well-known/agent.json](https://stockguard-base.vercel.app/.well-known/agent.json) | `bc_xqqwd4jb` | [GitHub](https://github.com/TranDuy-eth/stockguard-base) |
+| Live app | Proof ledger | Demo video (80s) | MCP server | Agent card | Builder code | Repo |
+|---|---|---|---|---|---|---|
+| [stockguard-base.vercel.app](https://stockguard-base.vercel.app) | [/proof](https://stockguard-base.vercel.app/proof) | [Watch on X](https://x.com/FPTUmuonnam/status/2131403167799861480) | `POST /api/mcp` | [/.well-known/agent.json](https://stockguard-base.vercel.app/.well-known/agent.json) | `bc_xqqwd4jb` | [GitHub](https://github.com/TranDuy-eth/stockguard-base) |
+
+Live wallet self-proof tx recorded in the 80s demo (Block `69,052,013`, ERC-8021 `bc_xqqwd4jb`): [`0xe6d1c4d69a25fe0bc3b07244d8a9853f8990320c70aae15d531bfc1408c07d55`](https://stockguard-base.vercel.app/proof?hash=0xe6d1c4d69a25fe0bc3b07244d8a9853f8990320c70aae15d531bfc1408c07d55#verify-transaction).
 
 ## The problem it solves
 

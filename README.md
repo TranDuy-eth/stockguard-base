@@ -1,13 +1,17 @@
-# StockGuard Base â€” Multiplier-Safe Agentic B20 Stock Treasury & Policy Vault
+# StockGuard Base — Multiplier-Safe Agentic B20 Stock Treasury & Policy Vault
 
 [![CI](https://github.com/TranDuy-eth/stockguard-base/actions/workflows/ci.yml/badge.svg)](https://github.com/TranDuy-eth/stockguard-base/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Network](https://img.shields.io/badge/network-Base%20mainnet%20(8453)-0052FF)
 ![Builder code](https://img.shields.io/badge/ERC--8021-bc__xqqwd4jb-0052FF)
 
-**For judges:** [Judge guide (`JUDGES.md`)](JUDGES.md) Â· [Live app](https://stockguard-base.vercel.app) Â· [MCP server](https://stockguard-base.vercel.app/api/mcp) Â· [Agent card](https://stockguard-base.vercel.app/.well-known/agent.json)
+**For judges:** [Demo video (80s on X)](https://x.com/FPTUmuonnam/status/2131403167799861480) · [Live app](https://stockguard-base.vercel.app) · [Proof ledger (`/proof`)](https://stockguard-base.vercel.app/proof) · [Judge guide (`JUDGES.md`)](JUDGES.md) · [MCP server](https://stockguard-base.vercel.app/api/mcp) · [Agent card](https://stockguard-base.vercel.app/.well-known/agent.json) · [llms.txt](https://stockguard-base.vercel.app/llms.txt)
 
-Built for **Base Stocks Maxxing Season** â€” Track: **Agentic Stock Finance** (`https://www.base.org/stocksmaxxing`).
+[![Watch the 80s StockGuard Base live mainnet demo](docs/demo-thumbnail.png)](https://x.com/FPTUmuonnam/status/2131403167799861480)
+
+*80-second live Base Mainnet walkthrough on [X (@FPTUmuonnam)](https://x.com/FPTUmuonnam/status/2131403167799861480): live `SNDKc` 8.0x sizing, `/proof` RPC event verification, `MultiplierDriftExceeded` revert vs. safe pass, and live wallet self-proof tx [`0xe6d1c4d6…7d55`](https://basescan.org/tx/0xe6d1c4d69a25fe0bc3b07244d8a9853f8990320c70aae15d531bfc1408c07d55) (Block `69,052,013`).*
+
+Built for **Base Stocks Maxxing Season** — Track: **Agentic Stock Finance** (`https://www.base.org/stocksmaxxing`).
 
 ## Why StockGuard Base Exists
 Autonomous portfolio and DeFi agents fail silently on Coinbase-issued **B20 Tokenized Stocks** on Base because:
