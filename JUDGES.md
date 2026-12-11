@@ -1,6 +1,6 @@
 # StockGuard Base: Judge Guide
 
-Track: **Agentic Stock Finance** (Base Stocks Maxxing). Everything below can be checked from a browser or `curl`, with no wallet and no API key.
+**Agentic Stock Finance** · Base Stocks Maxxing. A browser or `curl` is enough to inspect the proof ledger and simulate the vault. A wallet is optional and is used only when you choose to send an attribution proof.
 
 | Live app | MCP server | Agent card | Builder code | Repo |
 |---|---|---|---|---|
@@ -10,7 +10,17 @@ Track: **Agentic Stock Finance** (Base Stocks Maxxing). Everything below can be 
 
 Coinbase B20 tokenized stocks carry an ERC-8056 `uiMultiplier`. After a corporate action, one token is no longer one share. `SNDKc` currently has a multiplier of `8.0`, so an agent that sizes 1:1 is off by 800%. StockGuard sizes every order as `shares = notionalUsd / navUsd * uiMultiplier`, then runs six gates before it produces calldata.
 
-## Check it in about 2 minutes
+## Try the proof ledger
+
+Start the current checkout with `npm run dev` and open `http://localhost:3000/proof`.
+
+1. Check the vault's owner and recorded agent policy against live Base state. Follow the Sourcify `exact_match`, BaseScan, Blockscout, and ERC-8004 links from the same page.
+2. Find the recorded **0.50 SNDKc @8.0x** transaction and click **Verify Live on Base RPC**. Read its block, receipt status, `bc_xqqwd4jb` attribution, and `RebalanceExecuted` arguments. The receipt shows `0.5` raw SNDKc tokens and `4` UI shares. You can also paste any Base Mainnet hash.
+3. In the **Live wallet verifier** (`LiveWalletVerifier`), start with SNDKc and compare **ERC-8056 Multiplier-Safe** with **Naive 1.0x Trap**. Both call the deployed vault from the recorded agent using current chain state. An expired session or stale NAV can stop the call before the multiplier check. The four historical revert proofs show the earlier outcomes. Each simulated call displays its ERC-8021 calldata.
+4. If you connect a wallet and switch to Base, you can send a zero-value transaction to yourself bearing the simulated calldata hash and `bc_xqqwd4jb`. Your wallet pays gas. Open the proof link to verify the receipt after confirmation.
+5. Open **Rebalancer**, edit the mandate and country, and click **Copy Shareable Mandate Link**. For agents, `/llms.txt` lists the proof and simulation APIs and provides `curl` examples.
+
+## Check market data and agent tools
 
 0. **On-chain proof.** `curl -s https://stockguard-base.vercel.app/api/onchain-proofs` returns the deployed vault, the ERC-8004 id, all tx hashes and the live `agentPolicies` read from Base RPC. Verified source: [BaseScan](https://basescan.org/address/0xfbA2022A3773258c5048f26E3d56Df8e3E7FA60a#code) · [Blockscout](https://base.blockscout.com/address/0xfbA2022A3773258c5048f26E3d56Df8e3E7FA60a?tab=contract).
 
@@ -40,7 +50,7 @@ The MCP server exposes five tools: `list_b20_tokenized_stocks`, `calculate_erc80
 ```bash
 npm ci
 npm run typecheck
-npm test        # offline, uses the bundled B20 snapshot
+npm test        # 60+ offline tests with bundled data and mocked Base RPC
 npm run build
 ```
 

@@ -22,13 +22,23 @@ Autonomous portfolio and DeFi agents fail silently on Coinbase-issued **B20 Toke
 - **Live Base Agent Builder Code (`ERC-8021`):** `bc_xqqwd4jb` registered via `POST https://api.base.dev/v1/agents/builder-codes` (`data/base-builder-code.json`)
 - **Smart Contract Guardrail Vault:** deployed and source-verified on Base mainnet at [`0xfbA2022A3773258c5048f26E3d56Df8e3E7FA60a`](https://basescan.org/address/0xfbA2022A3773258c5048f26E3d56Df8e3E7FA60a#code), source in [`contracts/StockGuardPolicyVault.sol`](contracts/StockGuardPolicyVault.sol)
 
-## Quick Start & Tests
+## Run locally
+
 ```bash
 npm install
-npm test        # 28 unit tests across ERC-8021, ERC-8056 math, 6 guardrails, NL mandate solver, MCP/SDK and on-chain proof integrity
+npm run typecheck
+npm test        # 60+ deterministic offline tests
 npm run build
 npm run start
 ```
+
+Open `http://localhost:3000` and choose **Live Proofs**. The ledger at `/proof` shows the vault's live owner and agent policy, all nine recorded transactions, and four historical revert proofs. Select **Verify Live on Base RPC** beside a recorded transaction or paste any Base Mainnet transaction hash. The verifier reads the receipt, decodes ERC-8021 builder codes, and displays vault and ERC-8004 registry events when present.
+
+The **Live wallet verifier** (`LiveWalletVerifier`) is on `/proof` and in the Stress tab. Choose SNDKc or NVDAc and run a live `eth_call` with a pasted beneficiary address or a connected wallet. Compare the live multiplier with a naive 1.0x assumption and inspect the attributed calldata, even when the contract reverts. The call uses the recorded agent and current Base state, so its result depends on the session, NAV, and spend at that block. A connected wallet on Base can sign a separate zero-value transaction to itself with a hash of the simulated calldata and the builder code. The wallet pays gas and the proof ledger can verify the transaction after confirmation.
+
+In the Rebalancer tab, **Copy Shareable Mandate Link** saves the mandate and country in the URL. Opening the link restores both and computes a plan. Agents can use `/llms.txt` for endpoint documentation and `curl` examples covering `/api/onchain-proofs`, `/api/verify-tx`, `/api/onchain-simulate`, and `/api/mcp`.
+
+The offline suite covers proof decoding, mocked Base RPC receipts and reverts, ERC-8056 multiplier extremes, mandate parsing, spend caps, and expiry boundaries.
 
 ## Verified Base Mainnet Deployment & On-Chain Proofs
 
